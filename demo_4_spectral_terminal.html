@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo 4: Photonics HUD Console — Bio Photonic Center</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    #appRoot[data-demo-theme="dark"] {
+      --bg-page: #0b0c10; --bg-card: #14161d; --border-col: #262936;
+      --text-main: #f3f4f6; --text-muted: #9ca3af;
+      --accent: #f59e0b; --accent-2: #10b981; --accent-fg: #0b0c10;
+    }
+    #appRoot[data-demo-theme="light"] {
+      --bg-page: #f3f4f6; --bg-card: #ffffff; --border-col: #d1d5db;
+      --text-main: #111827; --text-muted: #4b5563;
+      --accent: #d97706; --accent-2: #059669; --accent-fg: #ffffff;
+    }
+    #appRoot { background: var(--bg-page); color: var(--text-main); transition: background-color 0.3s ease, color 0.3s ease; }
+
+    @keyframes radarSpin { to { transform: rotate(360deg); } }
+    .radar-spin { transform-origin: center; animation: radarSpin 6s linear infinite; }
+
+    @keyframes sweepY { 0% { transform: translateY(-100%); opacity: 0.7; } 100% { transform: translateY(300%); opacity: 0; } }
+    .sweep-active { animation: sweepY 0.65s ease-out; }
+
+    @keyframes marqueeScroll { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
+    .marquee-track { display: flex; width: max-content; animation: marqueeScroll 24s linear infinite; }
+
+    .hud-card { transition: transform 0.25s ease, border-color 0.25s ease; will-change: transform; }
+    .hud-card:hover { transform: translateY(-3px); border-color: var(--accent) !important; }
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.55s ease, transform 0.55s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body class="p-0 m-0 antialiased">
+<div id="appRoot" data-demo-theme="dark" class="min-h-screen">
+
+  <div class="fixed top-0 left-0 right-0 z-50 h-[3px] pointer-events-none">
+    <div id="scrollBar" class="h-full w-full origin-left" style="transform: scaleX(0); will-change: transform; background: linear-gradient(90deg, var(--accent-2), var(--accent));"></div>
+  </div>
+
+  <div class="border-b px-4 py-1.5 text-xs font-mono flex flex-wrap items-center justify-between gap-2" style="background: var(--bg-card); border-color: var(--border-col); color: var(--text-muted);">
+    <span>SYS // BIO-PHOTONIC COMMAND v2.6</span>
+    <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full animate-ping" style="background: var(--accent-2);"></span> CRYO-TEM: -196°C • ALL 4 BEAMLINES NOMINAL</span>
+  </div>
+
+  <header class="sticky top-0 z-40 border-b" style="background: var(--bg-page); border-color: var(--border-col);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <div class="font-mono font-bold text-sm sm:text-base tracking-tight">[<span style="color: var(--accent);">BIO_PHOTONIC</span>_CENTER]</div>
+      <nav class="hidden md:flex items-center gap-6 text-xs font-mono" style="color: var(--text-muted);">
+        <a href="#console" class="hover:opacity-80">BEAMLINES</a>
+        <a href="#alignment" class="hover:opacity-80">ALIGNMENT</a>
+        <a href="#papers" class="hover:opacity-80">OUTPUT</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleTheme()" class="px-3 py-1.5 rounded border text-xs font-mono cursor-pointer" style="border-color: var(--border-col); background: var(--bg-card);">
+          <span id="themeIcon">☀️</span> <span id="themeLabel" class="hidden sm:inline">Light</span>
+        </button>
+        <button onclick="openModal()" class="px-3.5 py-1.5 rounded text-xs font-mono font-bold cursor-pointer" style="background: var(--accent); color: var(--accent-fg);">BOOK_BEAMTIME</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+    <div class="lg:col-span-7 space-y-5">
+      <div class="inline-block px-2.5 py-1 rounded border text-xs font-mono" style="border-color: var(--accent); color: var(--accent);">LASER SAFETY CLASS IV // ISO-5 CLEANROOM</div>
+      <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-tight">
+        Precision Optical <span style="color: var(--accent);">Instrumentation</span> &amp; Live Bio-Imaging
+      </h1>
+      <p class="text-sm sm:text-base leading-relaxed max-w-xl" style="color: var(--text-muted);">
+        Built like a mission-control console: explore active laser beamlines, real-time photon flux telemetry, and reserve super-resolution rigs directly.
+      </p>
+      <div class="grid grid-cols-3 gap-3 pt-2 font-mono">
+        <div class="hud-card p-3 rounded border" style="border-color: var(--border-col); background: var(--bg-card);"><div class="text-xs" style="color: var(--text-muted);">PEAK_POWER</div><div class="text-lg font-bold mt-0.5" style="color: var(--accent);" data-count="38" data-suffix=" GW">0 GW</div></div>
+        <div class="hud-card p-3 rounded border" style="border-color: var(--border-col); background: var(--bg-card);"><div class="text-xs" style="color: var(--text-muted);">PULSE_WIDTH</div><div class="text-lg font-bold mt-0.5" data-count="85" data-suffix=" fs">0 fs</div></div>
+        <div class="hud-card p-3 rounded border" style="border-color: var(--border-col); background: var(--bg-card);"><div class="text-xs" style="color: var(--text-muted);">UPTIME</div><div class="text-lg font-bold mt-0.5" style="color: var(--accent-2);" data-count="99" data-suffix="%">0%</div></div>
+      </div>
+    </div>
+
+    <!-- Live Photon Flux Spectrum Analyzer -->
+    <div class="lg:col-span-5 rounded-xl border p-4 space-y-3" style="border-color: var(--border-col); background: var(--bg-card);">
+      <div class="flex justify-between text-xs font-mono" style="color: var(--text-muted);">
+        <span>PHOTON FLUX ANALYZER</span>
+        <span style="color: var(--accent-2);">LIVE 60Hz</span>
+      </div>
+      <canvas id="fluxCanvas" class="w-full h-44 rounded border block" style="border-color: var(--border-col); background: var(--bg-page);"></canvas>
+      <div class="flex items-center justify-between gap-3 text-xs font-mono pt-1">
+        <span style="color: var(--text-muted);">GAIN: <span id="gainVal" style="color: var(--accent);">1.0x</span></span>
+        <input id="gainSlider" type="range" min="4" max="15" value="10" class="w-40 accent-[var(--accent)] cursor-pointer" />
+      </div>
+    </div>
+  </section>
+
+  <div class="border-y py-2 overflow-hidden mb-14" style="border-color: var(--border-col); background: var(--bg-card);">
+    <div class="marquee-track text-xs font-mono uppercase tracking-widest" style="color: var(--text-muted);">
+      <span class="mx-6">[01] MINFLUX-3D_RIG</span><span class="mx-6" style="color: var(--accent);">[02] CARS_RAMAN_PROBE</span>
+      <span class="mx-6">[03] QUANTUM_OCT_BAY</span><span class="mx-6" style="color: var(--accent-2);">[04] NIR2_PHOTOACOUSTIC</span>
+      <span class="mx-6">[01] MINFLUX-3D_RIG</span><span class="mx-6" style="color: var(--accent);">[02] CARS_RAMAN_PROBE</span>
+      <span class="mx-6">[03] QUANTUM_OCT_BAY</span><span class="mx-6" style="color: var(--accent-2);">[04] NIR2_PHOTOACOUSTIC</span>
+    </div>
+  </div>
+
+  <!-- Split-Pane Beamline Directory with Animated Laser Sweep + Alignment Radar -->
+  <section id="console" class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+    <div class="reveal rounded-xl border overflow-hidden grid grid-cols-1 md:grid-cols-12" style="border-color: var(--border-col); background: var(--bg-card);">
+      <div class="md:col-span-4 border-b md:border-b-0 md:border-r p-4 space-y-2" style="border-color: var(--border-col);">
+        <div class="text-xs font-mono uppercase mb-3" style="color: var(--text-muted);">SELECT BEAMLINE</div>
+        <button onclick="selectBeam(0, this)" class="bm-btn w-full text-left p-3 rounded border font-mono text-xs cursor-pointer transition-all" style="border-color: var(--accent); color: var(--accent);">[01] MINFLUX-3D_RIG</button>
+        <button onclick="selectBeam(1, this)" class="bm-btn w-full text-left p-3 rounded border font-mono text-xs cursor-pointer transition-all" style="border-color: var(--border-col); color: var(--text-muted);">[02] CARS_RAMAN_PROBE</button>
+        <button onclick="selectBeam(2, this)" class="bm-btn w-full text-left p-3 rounded border font-mono text-xs cursor-pointer transition-all" style="border-color: var(--border-col); color: var(--text-muted);">[03] QUANTUM_OCT_BAY</button>
+        <button onclick="selectBeam(3, this)" class="bm-btn w-full text-left p-3 rounded border font-mono text-xs cursor-pointer transition-all" style="border-color: var(--border-col); color: var(--text-muted);">[04] NIR2_PHOTOACOUSTIC</button>
+
+        <!-- Animated Optical Alignment Radar -->
+        <div id="alignment" class="pt-4 flex items-center gap-3">
+          <svg class="w-14 h-14 shrink-0" viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="26" fill="none" stroke="var(--border-col)" stroke-width="1.5" />
+            <circle cx="32" cy="32" r="14" fill="none" stroke="var(--accent-2)" stroke-opacity="0.5" stroke-width="1" />
+            <line x1="32" y1="32" x2="32" y2="6" stroke="var(--accent)" stroke-width="2" class="radar-spin" />
+            <circle cx="32" cy="32" r="3" fill="var(--accent-2)" />
+          </svg>
+          <div class="text-xs font-mono" style="color: var(--text-muted);">
+            <div style="color: var(--accent-2);">BEAM LOCK: 0.2 µrad</div>
+            <div>PIEZO STABILIZED</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="md:col-span-8 p-6 space-y-5 relative overflow-hidden">
+        <div id="sweepOverlay" class="pointer-events-none absolute inset-x-0 top-0 h-16 opacity-0" style="background: linear-gradient(to bottom, transparent, var(--accent), transparent);"></div>
+        <div class="flex items-center justify-between">
+          <span id="bmCode" class="text-xs font-mono px-2 py-0.5 rounded" style="background: var(--accent); color: var(--accent-fg);">BEAMLINE 01</span>
+          <span class="text-xs font-mono" style="color: var(--accent-2);">● AVAILABLE FOR BOOKING</span>
+        </div>
+        <h3 id="bmTitle" class="text-2xl font-bold font-mono">MINFLUX 3D Nanoscope</h3>
+        <p id="bmDesc" class="text-sm leading-relaxed" style="color: var(--text-muted);">
+          Isotropic 2nm localization precision with active piezo drift lock and 488/561/640nm excitation lines.
+        </p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs font-mono">
+          <div class="p-3 rounded border" style="border-color: var(--border-col); background: var(--bg-page);"><div style="color: var(--text-muted);">LEAD_PI</div><div id="bmPi" class="font-bold mt-1">Dr. A. Sharma</div></div>
+          <div class="p-3 rounded border" style="border-color: var(--border-col); background: var(--bg-page);"><div style="color: var(--text-muted);">RESOLUTION</div><div id="bmRes" class="font-bold mt-1" style="color: var(--accent);">2 – 12 nm</div></div>
+          <div class="p-3 rounded border" style="border-color: var(--border-col); background: var(--bg-page);"><div style="color: var(--text-muted);">DETECTOR</div><div id="bmDet" class="font-bold mt-1">SPAD Array</div></div>
+        </div>
+        <div class="space-y-2 pt-1">
+          <div class="flex justify-between text-xs font-mono"><span style="color: var(--text-muted);">QUANTUM EFFICIENCY</span><span id="bmQe" style="color: var(--accent-2);">94%</span></div>
+          <div class="h-2 rounded overflow-hidden" style="background: var(--bg-page);"><div id="bmBar" class="h-full transition-all duration-500" style="width: 94%; background: var(--accent-2);"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="papers" class="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
+    <div class="reveal grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="hud-card rounded-xl border p-5 space-y-3" style="border-color: var(--border-col); background: var(--bg-card);">
+        <div class="text-xs font-mono" style="color: var(--accent);">NATURE PHOTONICS • 2026</div>
+        <h4 class="font-bold">Sub-15nm Live-Cell Tracking via Adaptive MINFLUX</h4>
+        <button onclick="copyDoi(this, '10.1038/nphot.2026.014')" class="px-3 py-1 rounded border text-xs font-mono cursor-pointer" style="border-color: var(--border-col);">Copy DOI: 10.1038/nphot.2026.014</button>
+      </div>
+      <div class="hud-card rounded-xl border p-5 space-y-3" style="border-color: var(--border-col); background: var(--bg-card);">
+        <div class="text-xs font-mono" style="color: var(--accent-2);">OPTICA • 2026</div>
+        <h4 class="font-bold">NIR-II Photoacoustic Mapping of Cerebral Microvasculature</h4>
+        <button onclick="copyDoi(this, '10.1364/optica.2026.882')" class="px-3 py-1 rounded border text-xs font-mono cursor-pointer" style="border-color: var(--border-col);">Copy DOI: 10.1364/optica.2026.882</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="border-t py-6 text-center text-xs font-mono" style="border-color: var(--border-col); color: var(--text-muted);">
+    DEMO 4: PHOTONICS HUD CONSOLE • BIO PHOTONIC CENTER
+  </footer>
+
+  <div id="modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
+    <div class="w-full max-w-md rounded-xl border p-6 space-y-4 font-mono" style="background: var(--bg-card); border-color: var(--border-col);">
+      <div class="flex justify-between items-center"><h3 class="font-bold">RESERVE_BEAMTIME</h3><button onclick="closeModal()" class="cursor-pointer">✕</button></div>
+      <input type="text" placeholder="PI_NAME / INSTITUTE" class="w-full p-2.5 rounded border text-xs" style="background: var(--bg-page); border-color: var(--border-col);" />
+      <input type="email" placeholder="EMAIL@INSTITUTE.EDU" class="w-full p-2.5 rounded border text-xs" style="background: var(--bg-page); border-color: var(--border-col);" />
+      <button onclick="closeModal()" class="w-full py-2.5 rounded text-xs font-bold cursor-pointer" style="background: var(--accent); color: var(--accent-fg);">CONFIRM_REQUEST</button>
+    </div>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const r = document.getElementById('appRoot');
+      const isDark = r.getAttribute('data-demo-theme') === 'dark';
+      r.setAttribute('data-demo-theme', isDark ? 'light' : 'dark');
+      document.getElementById('themeIcon').textContent = isDark ? '🌙' : '☀️';
+      document.getElementById('themeLabel').textContent = isDark ? 'Dark' : 'Light';
+    }
+    function openModal() { document.getElementById('modal').classList.remove('hidden'); }
+    function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+
+    let sTick = false;
+    const sBar = document.getElementById('scrollBar');
+    window.addEventListener('scroll', () => {
+      if (sTick) return; sTick = true;
+      requestAnimationFrame(() => {
+        const d = document.documentElement.scrollHeight - window.innerHeight;
+        sBar.style.transform = `scaleX(${d > 0 ? window.scrollY / d : 0})`;
+        sTick = false;
+      });
+    }, { passive: true });
+
+    const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+    document.querySelectorAll('[data-count]').forEach(el => {
+      const target = parseInt(el.dataset.count, 10), suf = el.dataset.suffix || '';
+      let cur = 0, step = Math.max(1, Math.ceil(target / 30));
+      const t = setInterval(() => { cur = Math.min(target, cur + step); el.textContent = cur + suf; if (cur >= target) clearInterval(t); }, 30);
+    });
+
+    const beams = [
+      { code: 'BEAMLINE 01', title: 'MINFLUX 3D Nanoscope', desc: 'Isotropic 2nm localization precision with active piezo drift lock and 488/561/640nm excitation lines.', pi: 'Dr. A. Sharma', res: '2 – 12 nm', det: 'SPAD Array', qe: '94%' },
+      { code: 'BEAMLINE 02', title: 'CARS Raman Biopsy Suite', desc: 'Label-free vibrational imaging at 785nm/1064nm for rapid intraoperative tissue classification.', pi: 'Prof. M. Chen', res: '320 nm', det: 'InGaAs CCD', qe: '89%' },
+      { code: 'BEAMLINE 03', title: 'Quantum Entangled OCT', desc: 'SPDC photon-pair interferometer achieving dispersion-free axial sectioning at sub-picowatt flux.', pi: 'Dr. E. Vance', res: '0.8 µm', det: 'SNSPD Cryo', qe: '99%' },
+      { code: 'BEAMLINE 04', title: 'NIR-II Photoacoustic Array', desc: 'Deep vascular oxygenation imaging using 1064nm pulsed excitation and 256-element ultrasound ring.', pi: 'Dr. S. Nair', res: '45 µm @ 4mm', det: 'Piezo Ring', qe: '91%' }
+    ];
+    function selectBeam(i, btn) {
+      const b = beams[i];
+      const sw = document.getElementById('sweepOverlay');
+      sw.classList.remove('sweep-active'); void sw.offsetWidth; sw.classList.add('sweep-active');
+      document.getElementById('bmCode').textContent = b.code;
+      document.getElementById('bmTitle').textContent = b.title;
+      document.getElementById('bmDesc').textContent = b.desc;
+      document.getElementById('bmPi').textContent = b.pi;
+      document.getElementById('bmRes').textContent = b.res;
+      document.getElementById('bmDet').textContent = b.det;
+      document.getElementById('bmQe').textContent = b.qe;
+      document.getElementById('bmBar').style.width = b.qe;
+      document.querySelectorAll('.bm-btn').forEach(el => { el.style.borderColor = 'var(--border-col)'; el.style.color = 'var(--text-muted)'; });
+      btn.style.borderColor = 'var(--accent)'; btn.style.color = 'var(--accent)';
+    }
+
+    function copyDoi(btn, doi) {
+      navigator.clipboard?.writeText(doi);
+      const old = btn.textContent; btn.textContent = '✓ Copied!';
+      setTimeout(() => btn.textContent = old, 1500);
+    }
+
+    const fc = document.getElementById('fluxCanvas'), fctx = fc.getContext('2d');
+    let fluxVis = true, tick = 0, gain = 1.0;
+    document.getElementById('gainSlider').addEventListener('input', e => {
+      gain = parseInt(e.target.value, 10) / 10;
+      document.getElementById('gainVal').textContent = gain.toFixed(1) + 'x';
+    });
+    new IntersectionObserver(es => fluxVis = es[0].isIntersecting).observe(fc);
+    function resFlux() { const r = fc.getBoundingClientRect(); fc.width = r.width; fc.height = r.height; }
+    window.addEventListener('resize', resFlux); resFlux();
+
+    function drawFlux() {
+      if (fluxVis) {
+        const w = fc.width, h = fc.height;
+        fctx.clearRect(0, 0, w, h);
+        const bars = 28, bw = w / bars;
+        for (let i = 0; i < bars; i++) {
+          const val = Math.min(1, (0.2 + 0.55 * Math.abs(Math.sin(tick * 0.05 + i * 0.35))) * gain);
+          const bh = val * (h - 16);
+          fctx.fillStyle = i > 18 ? '#ef4444' : i > 10 ? '#f59e0b' : '#10b981';
+          fctx.fillRect(i * bw + 2, h - bh, bw - 4, bh);
+        }
+        tick++;
+      }
+      requestAnimationFrame(drawFlux);
+    }
+    drawFlux();
+  </script>
+</div>
+</body>
+</html>

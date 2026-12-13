@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo 5: Minimalist Kinetic Studio — Bio Photonic Center</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    #appRoot[data-demo-theme="light"] {
+      --bg-page: #ffffff; --bg-card: #f9fafb; --border-col: #e5e7eb;
+      --text-main: #09090b; --text-muted: #52525b;
+      --accent: #7c3aed; --accent-fg: #ffffff;
+      --spotlight: rgba(124, 58, 237, 0.09);
+    }
+    #appRoot[data-demo-theme="dark"] {
+      --bg-page: #09090b; --bg-card: #111114; --border-col: #27272a;
+      --text-main: #fafafa; --text-muted: #a1a1aa;
+      --accent: #a78bfa; --accent-fg: #09090b;
+      --spotlight: rgba(167, 139, 250, 0.14);
+    }
+    #appRoot { background: var(--bg-page); color: var(--text-main); transition: background-color 0.3s ease, color 0.3s ease; }
+
+    @keyframes spinRing { to { transform: rotate(360deg); } }
+    .ring-spin { transform-origin: center; animation: spinRing 12s linear infinite; }
+
+    @keyframes orbitDot { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(12px, -8px); } }
+    .dot-float { animation: orbitDot 3s ease-in-out infinite; }
+
+    @keyframes marqueeScroll { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
+    .marquee-track { display: flex; width: max-content; animation: marqueeScroll 26s linear infinite; }
+
+    .min-spot { position: relative; background: var(--bg-card); overflow: hidden; will-change: transform; transition: border-color 0.25s ease; }
+    .min-spot::before {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), var(--spotlight), transparent 60%);
+      opacity: 0; transition: opacity 0.25s ease; pointer-events: none;
+    }
+    .min-spot:hover::before { opacity: 1; }
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body class="p-0 m-0 antialiased">
+<div id="appRoot" data-demo-theme="light" class="min-h-screen">
+
+  <div class="fixed top-0 left-0 right-0 z-50 h-[3px] pointer-events-none">
+    <div id="scrollBar" class="h-full w-full origin-left" style="transform: scaleX(0); will-change: transform; background: var(--accent);"></div>
+  </div>
+
+  <header class="sticky top-0 z-40 border-b" style="background: var(--bg-page); border-color: var(--border-col);">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <span class="font-semibold tracking-tight text-base">Bio Photonic Center</span>
+      <nav class="hidden md:flex items-center gap-6 text-xs font-medium" style="color: var(--text-muted);">
+        <a href="#compare" class="hover:opacity-75">Resolution Lab</a>
+        <a href="#pillars" class="hover:opacity-75">Pillars</a>
+        <a href="#papers" class="hover:opacity-75">Publications</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleTheme()" class="px-3 py-1.5 rounded-full border text-xs font-medium cursor-pointer" style="border-color: var(--border-col); background: var(--bg-card);">
+          <span id="themeIcon">🌙</span> <span id="themeLabel" class="hidden sm:inline">Dark</span>
+        </button>
+        <button onclick="openModal()" class="px-4 py-1.5 rounded-full text-xs font-medium cursor-pointer" style="background: var(--accent); color: var(--accent-fg);">Collaborate</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero with Live Interactive Photon Constellation Canvas -->
+  <section class="relative overflow-hidden border-b" style="border-color: var(--border-col);">
+    <canvas id="heroConstellation" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+    <div class="relative max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center space-y-6">
+      <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border text-xs font-medium" style="border-color: var(--border-col); background: var(--bg-card); color: var(--accent);">
+        <span class="w-2 h-2 rounded-full animate-ping" style="background: var(--accent);"></span>
+        12nm Super-Resolution Optics
+      </span>
+      <h1 class="text-4xl sm:text-7xl font-bold tracking-tight leading-[1.04]">
+        See Biology <br /> Beyond the Limit.
+      </h1>
+      <p class="text-base sm:text-xl max-w-2xl mx-auto leading-relaxed" style="color: var(--text-muted);">
+        Ultra-clean optical engineering for nanoscopy, label-free diagnostics, and quantum cellular imaging.
+      </p>
+      <div class="flex justify-center gap-3 pt-2">
+        <a href="#compare" class="px-6 py-3 rounded-full text-sm font-medium transition-transform hover:scale-105" style="background: var(--accent); color: var(--accent-fg);">
+          Try Live Resolution Slider
+        </a>
+        <a href="#pillars" class="px-6 py-3 rounded-full border text-sm font-medium" style="border-color: var(--border-col); background: var(--bg-card);">
+          Explore Pillars
+        </a>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 max-w-3xl mx-auto">
+        <div class="p-4 rounded-2xl border" style="border-color: var(--border-col); background: var(--bg-card);"><div class="text-2xl font-bold font-mono" style="color: var(--accent);" data-count="12" data-suffix=" nm">0 nm</div><div class="text-xs mt-1" style="color: var(--text-muted);">MINFLUX</div></div>
+        <div class="p-4 rounded-2xl border" style="border-color: var(--border-col); background: var(--bg-card);"><div class="text-2xl font-bold font-mono" data-count="42" data-suffix="+">0+</div><div class="text-xs mt-1" style="color: var(--text-muted);">Laser Bays</div></div>
+        <div class="p-4 rounded-2xl border" style="border-color: var(--border-col); background: var(--bg-card);"><div class="text-2xl font-bold font-mono" data-count="185" data-suffix="">0</div><div class="text-xs mt-1" style="color: var(--text-muted);">Papers</div></div>
+        <div class="p-4 rounded-2xl border" style="border-color: var(--border-col); background: var(--bg-card);"><div class="text-2xl font-bold font-mono" style="color: var(--accent);" data-count="99" data-suffix="%">0%</div><div class="text-xs mt-1" style="color: var(--text-muted);">Uptime</div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="border-b py-2.5 overflow-hidden mb-16" style="border-color: var(--border-col); background: var(--bg-card);">
+    <div class="marquee-track text-xs font-mono uppercase tracking-widest" style="color: var(--text-muted);">
+      <span class="mx-6">• 12nm MINFLUX NANOSCOPY</span><span class="mx-6" style="color: var(--accent);">• LABEL-FREE RAMAN BIOPSY</span>
+      <span class="mx-6">• QUANTUM ENTANGLED OCT</span><span class="mx-6" style="color: var(--accent);">• NIR-II PHOTOACOUSTICS</span>
+      <span class="mx-6">• 12nm MINFLUX NANOSCOPY</span><span class="mx-6" style="color: var(--accent);">• LABEL-FREE RAMAN BIOPSY</span>
+      <span class="mx-6">• QUANTUM ENTANGLED OCT</span><span class="mx-6" style="color: var(--accent);">• NIR-II PHOTOACOUSTICS</span>
+    </div>
+  </div>
+
+  <!-- Live Animated Before/After Resolution Comparison -->
+  <section id="compare" class="max-w-5xl mx-auto px-4 sm:px-6 pb-20">
+    <div class="reveal rounded-3xl border p-6 sm:p-8 space-y-6" style="border-color: var(--border-col); background: var(--bg-card);">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold">Live Conventional (280nm) vs. MINFLUX (12nm)</h2>
+          <p class="text-xs sm:text-sm mt-1" style="color: var(--text-muted);">Drag the slider to compare live-moving cellular vesicles at 280nm vs 12nm.</p>
+        </div>
+        <span id="splitPct" class="text-xs font-mono px-3 py-1 rounded-full border" style="border-color: var(--border-col); color: var(--accent);">SPLIT: 50%</span>
+      </div>
+
+      <div class="relative w-full h-64 sm:h-72 rounded-2xl overflow-hidden border select-none" style="border-color: var(--border-col); background: #09090b;">
+        <!-- Sharp Live Canvas -->
+        <canvas id="sharpCanvas" class="absolute inset-0 w-full h-full block"></canvas>
+
+        <!-- Blurry Clipped Canvas -->
+        <div id="blurLayer" class="absolute inset-0 overflow-hidden" style="width: 50%; border-right: 2px solid #a78bfa;">
+          <canvas id="blurCanvas" class="w-full h-full block" style="filter: blur(8px);"></canvas>
+        </div>
+
+        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-mono bg-black/70 text-white">280nm Widefield</span>
+        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-mono bg-black/70 text-violet-300">12nm MINFLUX</span>
+      </div>
+
+      <input id="splitSlider" type="range" min="5" max="95" value="50" class="w-full accent-[var(--accent)] cursor-pointer" />
+    </div>
+  </section>
+
+  <!-- Minimalist Pillars with Animated Geometric SVG Rings + 3D Tilt -->
+  <section id="pillars" class="max-w-5xl mx-auto px-4 sm:px-6 pb-16 grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="reveal min-spot tilt-card p-6 rounded-2xl border space-y-3" style="border-color: var(--border-col);">
+      <svg class="w-10 h-10" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 4" class="ring-spin" /><circle cx="20" cy="20" r="4" fill="var(--accent)" /></svg>
+      <h3 class="font-semibold text-lg">Nanoscopy</h3>
+      <p class="text-sm" style="color: var(--text-muted);">Live-cell STED &amp; MINFLUX imaging down to 12nm resolution.</p>
+    </div>
+    <div class="reveal min-spot tilt-card p-6 rounded-2xl border space-y-3" style="border-color: var(--border-col);">
+      <svg class="w-10 h-10" viewBox="0 0 40 40"><rect x="6" y="6" width="28" height="28" rx="6" fill="none" stroke="var(--accent)" stroke-width="1.5" class="ring-spin" /><circle cx="14" cy="24" r="4" fill="var(--accent)" class="dot-float" /></svg>
+      <h3 class="font-semibold text-lg">Diagnostics</h3>
+      <p class="text-sm" style="color: var(--text-muted);">Label-free Raman &amp; photoacoustic clinical translation.</p>
+    </div>
+    <div class="reveal min-spot tilt-card p-6 rounded-2xl border space-y-3" style="border-color: var(--border-col);">
+      <svg class="w-10 h-10" viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="var(--accent)" stroke-width="1.5" /><circle cx="20" cy="6" r="3" fill="var(--accent)" class="ring-spin" /></svg>
+      <h3 class="font-semibold text-lg">Quantum</h3>
+      <p class="text-sm" style="color: var(--text-muted);">Entangled-photon OCT for ultra-low-dose retinal sensing.</p>
+    </div>
+  </section>
+
+  <!-- Publications -->
+  <section id="papers" class="max-w-5xl mx-auto px-4 sm:px-6 pb-20">
+    <div class="reveal grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="min-spot tilt-card rounded-2xl border p-5 space-y-3" style="border-color: var(--border-col);">
+        <div class="text-xs font-mono" style="color: var(--accent);">NATURE PHOTONICS • 2026</div>
+        <h4 class="font-bold">Sub-15nm Live-Cell Tracking via Adaptive MINFLUX</h4>
+        <button onclick="copyDoi(this, '10.1038/nphot.2026.014')" class="px-3 py-1 rounded-full border text-xs font-mono cursor-pointer" style="border-color: var(--border-col);">Copy DOI: 10.1038/nphot.2026.014</button>
+      </div>
+      <div class="min-spot tilt-card rounded-2xl border p-5 space-y-3" style="border-color: var(--border-col);">
+        <div class="text-xs font-mono" style="color: var(--accent);">OPTICA • 2026</div>
+        <h4 class="font-bold">NIR-II Photoacoustic Mapping of Cerebral Microvasculature</h4>
+        <button onclick="copyDoi(this, '10.1364/optica.2026.882')" class="px-3 py-1 rounded-full border text-xs font-mono cursor-pointer" style="border-color: var(--border-col);">Copy DOI: 10.1364/optica.2026.882</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="border-t py-6 text-center text-xs" style="border-color: var(--border-col); color: var(--text-muted);">
+    Demo 5: Minimalist Kinetic Studio • Bio Photonic Center
+  </footer>
+
+  <div id="modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+    <div class="w-full max-w-md rounded-2xl border p-6 space-y-4" style="background: var(--bg-card); border-color: var(--border-col);">
+      <div class="flex justify-between items-center"><h3 class="font-bold">Collaborate</h3><button onclick="closeModal()" class="cursor-pointer">✕</button></div>
+      <input type="text" placeholder="Your Name / Lab" class="w-full p-2.5 rounded-xl border text-sm" style="background: var(--bg-page); border-color: var(--border-col);" />
+      <input type="email" placeholder="name@institute.edu" class="w-full p-2.5 rounded-xl border text-sm" style="background: var(--bg-page); border-color: var(--border-col);" />
+      <button onclick="closeModal()" class="w-full py-2.5 rounded-full text-xs font-medium cursor-pointer" style="background: var(--accent); color: var(--accent-fg);">Send Request</button>
+    </div>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const r = document.getElementById('appRoot');
+      const isLight = r.getAttribute('data-demo-theme') === 'light';
+      r.setAttribute('data-demo-theme', isLight ? 'dark' : 'light');
+      document.getElementById('themeIcon').textContent = isLight ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = isLight ? 'Light' : 'Dark';
+    }
+    function openModal() { document.getElementById('modal').classList.remove('hidden'); }
+    function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+
+    let sTick = false;
+    const sBar = document.getElementById('scrollBar');
+    window.addEventListener('scroll', () => {
+      if (sTick) return; sTick = true;
+      requestAnimationFrame(() => {
+        const d = document.documentElement.scrollHeight - window.innerHeight;
+        sBar.style.transform = `scaleX(${d > 0 ? window.scrollY / d : 0})`;
+        sTick = false;
+      });
+    }, { passive: true });
+
+    const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+    document.querySelectorAll('[data-count]').forEach(el => {
+      const target = parseInt(el.dataset.count, 10), suf = el.dataset.suffix || '';
+      let cur = 0, step = Math.max(1, Math.ceil(target / 30));
+      const t = setInterval(() => { cur = Math.min(target, cur + step); el.textContent = cur + suf; if (cur >= target) clearInterval(t); }, 30);
+    });
+
+    document.querySelectorAll('.tilt-card').forEach(c => {
+      let rId = null;
+      c.addEventListener('mousemove', e => {
+        if (rId) return;
+        rId = requestAnimationFrame(() => {
+          const r = c.getBoundingClientRect();
+          const x = e.clientX - r.left, y = e.clientY - r.top;
+          c.style.setProperty('--mx', `${x}px`); c.style.setProperty('--my', `${y}px`);
+          c.style.transform = `perspective(900px) rotateX(${((y/r.height)-0.5)*-4}deg) rotateY(${((x/r.width)-0.5)*4}deg) translate3d(0,-3px,0)`;
+          rId = null;
+        });
+      }, { passive: true });
+      c.addEventListener('mouseleave', () => { c.style.transform = 'perspective(900px) rotateX(0) rotateY(0) translate3d(0,0,0)'; });
+    });
+
+    document.getElementById('splitSlider').addEventListener('input', e => {
+      const v = e.target.value;
+      document.getElementById('blurLayer').style.width = v + '%';
+      document.getElementById('splitPct').textContent = `SPLIT: ${v}%`;
+    });
+
+    function copyDoi(btn, doi) {
+      navigator.clipboard?.writeText(doi);
+      const old = btn.textContent; btn.textContent = '✓ Copied!';
+      setTimeout(() => btn.textContent = old, 1500);
+    }
+
+    // Hero Constellation Canvas (visibility-paused)
+    const hc = document.getElementById('heroConstellation'), hctx = hc.getContext('2d');
+    let heroVis = true, pts = [];
+    new IntersectionObserver(es => heroVis = es[0].isIntersecting).observe(hc);
+    function resHero() {
+      const r = hc.parentElement.getBoundingClientRect();
+      hc.width = r.width; hc.height = r.height;
+      pts = Array.from({ length: 24 }, () => ({ x: Math.random() * hc.width, y: Math.random() * hc.height, vx: (Math.random()-0.5)*0.5, vy: (Math.random()-0.5)*0.5 }));
+    }
+    window.addEventListener('resize', resHero); resHero();
+    function drawHero() {
+      if (heroVis) {
+        hctx.clearRect(0, 0, hc.width, hc.height);
+        pts.forEach((p, i) => {
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < 0 || p.x > hc.width) p.vx *= -1;
+          if (p.y < 0 || p.y > hc.height) p.vy *= -1;
+          hctx.beginPath(); hctx.arc(p.x, p.y, 2, 0, Math.PI*2);
+          hctx.fillStyle = 'rgba(124, 58, 237, 0.35)'; hctx.fill();
+          for (let j = i+1; j < pts.length; j++) {
+            const d = Math.hypot(p.x - pts[j].x, p.y - pts[j].y);
+            if (d < 110) {
+              hctx.beginPath(); hctx.moveTo(p.x, p.y); hctx.lineTo(pts[j].x, pts[j].y);
+              hctx.strokeStyle = `rgba(124, 58, 237, ${(1 - d/110)*0.2})`; hctx.stroke();
+            }
+          }
+        });
+      }
+      requestAnimationFrame(drawHero);
+    }
+    drawHero();
+
+    // Live Animated Before/After Vesicle Canvases (visibility-paused)
+    const sc = document.getElementById('sharpCanvas'), sctx = sc.getContext('2d');
+    const bc = document.getElementById('blurCanvas'), bctx = bc.getContext('2d');
+    let cmpVis = true, ct = 0;
+    new IntersectionObserver(es => cmpVis = es[0].isIntersecting).observe(sc);
+    function resCmp() {
+      const r = sc.parentElement.getBoundingClientRect();
+      sc.width = bc.width = r.width; sc.height = bc.height = r.height;
+    }
+    window.addEventListener('resize', resCmp); resCmp();
+
+    const dots = Array.from({ length: 22 }, (_, i) => ({ a: (i/22)*Math.PI*2, rad: 35 + (i%4)*25, sp: (i%2===0?1:-1)*0.008, col: i%2===0 ? '#a78bfa' : '#38bdf8' }));
+    function drawCmp() {
+      if (cmpVis) {
+        [sctx, bctx].forEach((c, isBlur) => {
+          const w = sc.width, h = sc.height, cx = w/2, cy = h/2;
+          c.clearRect(0, 0, w, h);
+          c.beginPath(); c.ellipse(cx, cy, w*0.35, h*0.26, ct*0.1, 0, Math.PI*2);
+          c.strokeStyle = 'rgba(167,139,250,0.45)'; c.lineWidth = isBlur ? 6 : 2; c.stroke();
+          dots.forEach(d => {
+            if (!isBlur) d.a += d.sp;
+            const x = cx + Math.cos(d.a)*d.rad*1.6, y = cy + Math.sin(d.a*1.3)*d.rad*0.8;
+            c.beginPath(); c.arc(x, y, isBlur ? 9 : 3.5, 0, Math.PI*2);
+            c.fillStyle = d.col; c.fill();
+          });
+        });
+        ct += 0.02;
+      }
+      requestAnimationFrame(drawCmp);
+    }
+    drawCmp();
+  </script>
+</div>
+</body>
+</html>
